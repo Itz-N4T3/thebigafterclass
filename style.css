@@ -164,6 +164,28 @@ main iframe {
     max-width: 100%;
 }
 
+.suggestion-note {
+    width: min(calc(100% - 2rem), 816px);
+    margin: 0 auto 0.75rem;
+    padding: 0.65rem 1rem;
+    box-sizing: border-box;
+    border: 1px solid var(--input-border-color);
+    border-left: 3px solid #e53935;
+    border-radius: 6px;
+    background: var(--surface-background);
+    color: var(--muted-text-color);
+}
+
+.suggestion-note a {
+    color: #ff8a80;
+    font-weight: 700;
+}
+
+.suggestion-note a:hover,
+.suggestion-note a:focus-visible {
+    color: #e53935;
+}
+
 #bitlife-game {
     display: block;
     width: min(100%, 49.6vh);
