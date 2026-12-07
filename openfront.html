@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>OpenFront - AfterClass</title>
+        <meta name="description" content="Open OpenFront on AfterClass.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" type="image/png" href="favicon.png">
+        <script>(function () { document.documentElement.dataset.theme = localStorage.getItem("afterclass-theme") || "dark"; })();</script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1><a href="index.html">AfterClass</a></h1>
+            <form class="site-search" action="index.html" role="search">
+                <input type="search" name="search" aria-label="Search resources" placeholder="Search resources..." autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSfHofTblRziRhAiflrGv3iZmDnq6QlPIWAM1GIO4Z38Wzq3aA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Suggestions</a></li>
+                </ul>
+            </nav>
+            <button class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">☼</button>
+        </header>
+        <main>
+            <h1>OpenFront</h1>
+            <p>This resource is hosted by an external source and may display ads. We can’t control the ads shown in its embed.</p>
+            <iframe id="openfront-game" src="https://games.crazygames.com/en_US/frontwars-io/index.html?czyExpClientOptable4=enabled&amp;czyExpClientAdsDummyAA50=disabled&amp;czyExpClientLiveIntent=enabled&amp;czyExpClientAmazonBidRoute_2=prebid&amp;czyExpClientBidBasedPriceFloor_CZY_21335=highest&amp;czyExpClientAdsHolidayMode_CZY_21360=enabled&amp;czyExpClientAdmiral_2=disabled&amp;czyExpClientAdXFloor_1_CZY_20844=1&amp;czyExpClientAutoRefreshIngameBanners=enabled&amp;czyExpClientVerticalVideoSize_CZY_22165=disabled&amp;czyExpClientMoreInGameBannerSizes_CZY_17692=enabled&amp;czyExpClientGoogleH5Us_CZY_22096=disabled&amp;czyExpClientGoogleH5IosSafari_CZY_22096=enabled&amp;czyExpDisableInterstitialsFirst12h_CZY_18471=disabled&amp;czyExpClientArtworkAbTesting_CZY_20701=enabled&amp;czyExpModelApiTraffic_CZY_21907=enabled&amp;czyExpClientDomainProbe_CZY_21425=disabled&amp;czyExpClientInAppPurchaseAlternativeBillingAndroidValidToken=disabled&amp;czyExpClientFrameGateAndroid=disabled&amp;czyExpClientHappyTimeFullscreen_CZY_21067=enabled&amp;czyExpClientConfirmLeaveGame=enabled&amp;czyExpClientLbRankProgress_CZY_21923=enabled&amp;czyExpClientInAppPurchaseWithGoogleBillingViaLegacyInterception=disabled&amp;czyExpIncreasedLeaderboardProminance=enabled&amp;czyExpClientModel=V10_history_v9_1w_CE_bold1&amp;czyExpClientModelRecommended=V10_history_v9_1w_CE_bold1&amp;czyExpClientModelGamePage=knn_v5_expl_cpu_fallback&amp;czyExpClientInAppPurchaseAlternativeBillingAndroid=enabled&amp;czyExpClientInAppPurchaseAlternativeBillingIOSUS=enabled&amp;v=2.15" width="100%" height="600" scrolling="no" frameborder="0" allowfullscreen title="OpenFront"></iframe>
+            <button id="fullscreen-button" type="button">Enter fullscreen</button>
+            <p id="fullscreen-status" role="status" aria-live="polite"></p>
+        </main>
+        <footer>
+            <nav aria-label="Footer">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSfHofTblRziRhAiflrGv3iZmDnq6QlPIWAM1GIO4Z38Wzq3aA/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Suggestions</a></li>
+                </ul>
+            </nav>
+            <p>&copy; 2026 AfterClass. All rights reserved. Made with hate for student monitoring in California<br>Press 0 to open Google.</p>
+        </footer>
+        <script>
+            const game = document.getElementById("openfront-game");
+            const fullscreenButton = document.getElementById("fullscreen-button");
+            const fullscreenStatus = document.getElementById("fullscreen-status");
+
+            fullscreenButton.addEventListener("click", async () => {
+                fullscreenStatus.textContent = "";
+
+                try {
+                    if (document.fullscreenElement === game) {
+                        await document.exitFullscreen();
+                    } else {
+                        await game.requestFullscreen();
+                    }
+                } catch (error) {
+                    fullscreenStatus.textContent = "Fullscreen is not available in this browser.";
+                }
+            });
+
+            document.addEventListener("fullscreenchange", () => {
+                fullscreenButton.textContent =
+                    document.fullscreenElement === game ? "Exit fullscreen" : "Enter fullscreen";
+            });
+        </script>
+        <script src="script.js"></script>
+    </body>
+</html>
