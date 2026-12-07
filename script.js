@@ -11,8 +11,15 @@ if (themeToggle) {
         const isLight = theme === "light";
         document.documentElement.dataset.theme = isLight ? "light" : "dark";
         themeToggle.textContent = isLight ? "☾" : "☼";
-        themeToggle.setAttribute("aria-label", `Switch to ${isLight ? "dark" : "light"} mode`);
-        themeToggle.title = `Switch to ${isLight ? "dark" : "light"} mode`;
+        const themeLanguage = document.documentElement.dataset.language || "en";
+        const themeLabels = {
+            en: { light: "Switch to light mode", dark: "Switch to dark mode" },
+            es: { light: "Cambiar al modo claro", dark: "Cambiar al modo oscuro" },
+            ru: { light: "Переключить на светлый режим", dark: "Переключить на темный режим" }
+        };
+        const label = isLight ? themeLabels[themeLanguage].dark : themeLabels[themeLanguage].light;
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = label;
         themeToggle.setAttribute("aria-pressed", String(isLight));
     };
 
@@ -23,6 +30,201 @@ if (themeToggle) {
         applyTheme(nextTheme);
         localStorage.setItem("afterclass-theme", nextTheme);
     });
+}
+
+const languageSelectId = "language-select";
+const translations = {
+    es: {
+        "Search": "Buscar",
+        "Search resources...": "Buscar recursos...",
+        "Search resources": "Buscar recursos",
+        "Home": "Inicio",
+        "About": "Acerca de",
+        "Suggestions": "Sugerencias",
+        "Educational Resources": "Recursos educativos",
+        "Want to suggest more games?": "¿Quieres sugerir más juegos?",
+        "Submit a suggestion": "Enviar una sugerencia",
+        "About AfterClass": "Acerca de AfterClass",
+        "Welcome to AfterClass! We are dedicated to providing a centralized platform for all the educational resources you need.": "¡Bienvenido a AfterClass! Estamos dedicados a ofrecer una plataforma centralizada para todos los recursos educativos que necesitas.",
+        "Press 0 to use the panic key and open Google.": "Pulsa 0 para usar la tecla de pánico y abrir Google.",
+        "Contributors:": "Colaboradores:",
+        "Enter fullscreen": "Entrar en pantalla completa",
+        "Exit fullscreen": "Salir de pantalla completa",
+        "Fullscreen is not available in this browser.": "La pantalla completa no está disponible en este navegador.",
+        "Footer": "Pie de página",
+        "© 2026 AfterClass. All rights reserved. Made with hate for student monitoring in California": "© 2026 AfterClass. Todos los derechos reservados. Hecho con rechazo hacia la supervisión estudiantil en California",
+        "Press 0 to open Google.": "Pulsa 0 para abrir Google.",
+        "No resources found for": "No se encontraron recursos para",
+        "resource found": "recurso encontrado",
+        "resources found": "recursos encontrados"
+    },
+    ru: {
+        "Search": "Поиск",
+        "Search resources...": "Поиск ресурсов...",
+        "Search resources": "Поиск ресурсов",
+        "Home": "Главная",
+        "About": "О сайте",
+        "Suggestions": "Предложения",
+        "Educational Resources": "Образовательные ресурсы",
+        "Want to suggest more games?": "Хотите предложить больше игр?",
+        "Submit a suggestion": "Отправить предложение",
+        "About AfterClass": "Об AfterClass",
+        "Welcome to AfterClass! We are dedicated to providing a centralized platform for all the educational resources you need.": "Добро пожаловать в AfterClass! Мы предоставляем централизованную платформу для всех необходимых вам образовательных ресурсов.",
+        "Press 0 to use the panic key and open Google.": "Нажмите 0, чтобы открыть Google с помощью тревожной клавиши.",
+        "Contributors:": "Участники:",
+        "Enter fullscreen": "Полноэкранный режим",
+        "Exit fullscreen": "Выйти из полноэкранного режима",
+        "Fullscreen is not available in this browser.": "Полноэкранный режим недоступен в этом браузере.",
+        "Footer": "Нижний колонтитул",
+        "© 2026 AfterClass. All rights reserved. Made with hate for student monitoring in California": "© 2026 AfterClass. Все права защищены. Создано с неприязнью к контролю студентов в Калифорнии",
+        "Press 0 to open Google.": "Нажмите 0, чтобы открыть Google.",
+        "No resources found for": "Не найдено ресурсов для",
+        "resource found": "ресурс найден",
+        "resources found": "ресурсов найдено"
+    }
+};
+
+const header = document.querySelector("header");
+let languageSelect = document.getElementById(languageSelectId);
+
+if (header && !languageSelect) {
+    languageSelect = document.createElement("select");
+    languageSelect.id = languageSelectId;
+    languageSelect.className = "language-select";
+    languageSelect.setAttribute("aria-label", "Language");
+    languageSelect.innerHTML = `
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="ru">Русский</option>
+    `;
+    header.insertBefore(languageSelect, themeToggle);
+}
+
+const originalText = new WeakMap();
+
+const applyTranslations = (language) => {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.language = language;
+
+    const translateElement = (element) => {
+        if (!originalText.has(element)) {
+            originalText.set(element, element.textContent);
+        }
+        const original = originalText.get(element);
+        element.textContent = language === "en" ? original : (translations[language]?.[original] || original);
+    };
+
+    document.querySelectorAll("h1, h2, p, a, input").forEach((element) => {
+        if (element.matches("input")) {
+            if (!originalText.has(element)) {
+                originalText.set(element, element.placeholder);
+            }
+            const original = originalText.get(element);
+            element.placeholder = language === "en" ? original : (translations[language]?.[original] || original);
+            element.setAttribute("aria-label", language === "en"
+                ? "Search resources"
+                : translations[language]?.["Search resources"] || "Search resources");
+        } else if (element.matches("h1") && element.querySelector("a")) {
+            return;
+        } else if (!element.matches("p") || (!element.querySelector("a") && !element.querySelector("br"))) {
+            translateElement(element);
+        }
+    });
+
+    const pageFullscreenButton = document.getElementById("fullscreen-button");
+    if (pageFullscreenButton) {
+        translateElement(pageFullscreenButton);
+    }
+
+    document.querySelectorAll(".site-search button").forEach((button) => {
+        translateElement(button);
+    });
+
+    document.querySelectorAll("footer p").forEach((paragraph) => {
+        const br = paragraph.querySelector("br");
+        if (br) {
+            const parts = paragraph.childNodes;
+            parts.forEach((node) => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    if (!originalText.has(node)) {
+                        originalText.set(node, node.textContent);
+                    }
+                    const original = originalText.get(node);
+                    node.textContent = language === "en"
+                        ? original
+                        : (translations[language]?.[original.trim()] || original);
+                }
+            });
+        }
+    });
+
+    document.querySelectorAll(".suggestion-note").forEach((paragraph) => {
+        paragraph.childNodes.forEach((node) => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                if (!originalText.has(node)) {
+                    originalText.set(node, node.textContent);
+                }
+                const original = originalText.get(node);
+                node.textContent = language === "en"
+                    ? original
+                    : (translations[language]?.[original.trim()] || original);
+            }
+        });
+    });
+
+    if (languageSelect) {
+        languageSelect.value = language;
+        languageSelect.setAttribute("aria-label", language === "es"
+            ? "Idioma"
+            : language === "ru"
+                ? "Язык"
+                : "Language");
+    }
+
+    if (themeToggle) {
+        const isLight = document.documentElement.dataset.theme === "light";
+        const label = language === "es"
+            ? (isLight ? "Cambiar al modo oscuro" : "Cambiar al modo claro")
+            : language === "ru"
+                ? (isLight ? "Переключить на темный режим" : "Переключить на светлый режим")
+                : (isLight ? "Switch to dark mode" : "Switch to light mode");
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = label;
+        themeToggle.setAttribute("aria-pressed", String(isLight));
+    }
+};
+
+const savedLanguage = localStorage.getItem("afterclass-language");
+const initialLanguage = ["en", "es", "ru"].includes(savedLanguage) ? savedLanguage : "en";
+
+if (languageSelect) {
+    languageSelect.value = initialLanguage;
+    languageSelect.addEventListener("change", () => {
+        localStorage.setItem("afterclass-language", languageSelect.value);
+        applyTranslations(languageSelect.value);
+    });
+    applyTranslations(initialLanguage);
+}
+
+const fullscreenButton = document.getElementById("fullscreen-button");
+const fullscreenStatus = document.getElementById("fullscreen-status");
+
+if (fullscreenButton || fullscreenStatus) {
+    const translateDynamicText = (element) => {
+        if (!element) return;
+        const language = document.documentElement.dataset.language || "en";
+        if (language === "en") return;
+        const translation = translations[language]?.[element.textContent];
+        if (translation) element.textContent = translation;
+    };
+
+    const dynamicObserver = new MutationObserver(() => {
+        translateDynamicText(fullscreenButton);
+        translateDynamicText(fullscreenStatus);
+    });
+
+    if (fullscreenButton) dynamicObserver.observe(fullscreenButton, { childList: true, characterData: true, subtree: true });
+    if (fullscreenStatus) dynamicObserver.observe(fullscreenStatus, { childList: true, characterData: true, subtree: true });
 }
 
 const searchInput = document.querySelector(".site-search input");
@@ -46,11 +248,18 @@ if (searchInput && resourceCards.length > 0 && searchResults) {
         });
 
         searchResults.hidden = query.length === 0;
-        searchResults.textContent = query.length === 0
-            ? ""
-            : visibleCount === 0
-                ? `No resources found for "${searchInput.value.trim()}".`
-                : `${visibleCount} ${visibleCount === 1 ? "resource" : "resources"} found.`;
+        const language = document.documentElement.dataset.language || "en";
+        if (query.length === 0) {
+            searchResults.textContent = "";
+        } else if (visibleCount === 0) {
+            const prefix = translations[language]?.["No resources found for"] || "No resources found for";
+            searchResults.textContent = `${prefix} "${searchInput.value.trim()}".`;
+        } else {
+            const label = visibleCount === 1
+                ? (translations[language]?.["resource found"] || "resource found")
+                : (translations[language]?.["resources found"] || "resources found");
+            searchResults.textContent = `${visibleCount} ${label}.`;
+        }
     };
 
     searchInput.addEventListener("input", filterResources);
