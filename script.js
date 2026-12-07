@@ -40,6 +40,7 @@ const translations = {
         "Search resources": "Buscar recursos",
         "Home": "Inicio",
         "About": "Acerca de",
+        "About - AfterClass": "Acerca de - AfterClass",
         "Suggestions": "Sugerencias",
         "Educational Resources": "Recursos educativos",
         "Want to suggest more games?": "¿Quieres sugerir más juegos?",
@@ -56,7 +57,9 @@ const translations = {
         "Press 0 to open Google.": "Pulsa 0 para abrir Google.",
         "No resources found for": "No se encontraron recursos para",
         "resource found": "recurso encontrado",
-        "resources found": "recursos encontrados"
+        "resources found": "recursos encontrados",
+        "AD-FREE youtube": "YouTube sin anuncios",
+        "This resource is hosted by an external source and may display ads. We can’t control the ads shown in its embed.": "Este recurso está alojado en un sitio externo y puede mostrar anuncios. No podemos controlar los anuncios que aparecen en el contenido integrado."
     },
     ru: {
         "Search": "Поиск",
@@ -64,6 +67,7 @@ const translations = {
         "Search resources": "Поиск ресурсов",
         "Home": "Главная",
         "About": "О сайте",
+        "About - AfterClass": "О сайте - AfterClass",
         "Suggestions": "Предложения",
         "Educational Resources": "Образовательные ресурсы",
         "Want to suggest more games?": "Хотите предложить больше игр?",
@@ -80,7 +84,9 @@ const translations = {
         "Press 0 to open Google.": "Нажмите 0, чтобы открыть Google.",
         "No resources found for": "Не найдено ресурсов для",
         "resource found": "ресурс найден",
-        "resources found": "ресурсов найдено"
+        "resources found": "ресурсов найдено",
+        "AD-FREE youtube": "YouTube без рекламы",
+        "This resource is hosted by an external source and may display ads. We can’t control the ads shown in its embed.": "Этот ресурс размещён на стороннем сайте и может показывать рекламу. Мы не можем контролировать рекламу во встроенном окне."
     }
 };
 
@@ -101,10 +107,14 @@ if (header && !languageSelect) {
 }
 
 const originalText = new WeakMap();
+const originalPageTitle = document.title;
 
 const applyTranslations = (language) => {
     document.documentElement.lang = language;
     document.documentElement.dataset.language = language;
+    document.title = language === "en"
+        ? originalPageTitle
+        : (translations[language]?.[originalPageTitle] || originalPageTitle);
 
     const translateElement = (element) => {
         if (!originalText.has(element)) {
@@ -139,6 +149,37 @@ const applyTranslations = (language) => {
     document.querySelectorAll(".site-search button").forEach((button) => {
         translateElement(button);
     });
+
+    const invidiousImage = document.querySelector('.resource-card img[src="invidious.png"]');
+    if (invidiousImage) {
+        const cardButton = invidiousImage.closest("button");
+        const cardTitle = cardButton?.querySelector(".game-title");
+        const translatedSuffix = translations[language]?.["AD-FREE youtube"] || "AD-FREE youtube";
+
+        [invidiousImage, cardButton, cardTitle].forEach((element) => {
+            if (!element) return;
+            const attribute = element === invidiousImage
+                ? "alt"
+                : element === cardButton
+                    ? "aria-label"
+                    : null;
+            const original = attribute
+                ? element.getAttribute(attribute)
+                : element.textContent;
+            if (!originalText.has(element)) {
+                originalText.set(element, original);
+            }
+            const source = originalText.get(element);
+            const translated = language === "en"
+                ? source
+                : source.replace("AD-FREE youtube", translatedSuffix);
+            if (attribute) {
+                element.setAttribute(attribute, translated);
+            } else {
+                element.textContent = translated;
+            }
+        });
+    }
 
     document.querySelectorAll("footer p").forEach((paragraph) => {
         const br = paragraph.querySelector("br");
@@ -206,10 +247,10 @@ if (languageSelect) {
     applyTranslations(initialLanguage);
 }
 
-const fullscreenButton = document.getElementById("fullscreen-button");
-const fullscreenStatus = document.getElementById("fullscreen-status");
+const sharedFullscreenButton = document.getElementById("fullscreen-button");
+const sharedFullscreenStatus = document.getElementById("fullscreen-status");
 
-if (fullscreenButton || fullscreenStatus) {
+if (sharedFullscreenButton || sharedFullscreenStatus) {
     const translateDynamicText = (element) => {
         if (!element) return;
         const language = document.documentElement.dataset.language || "en";
@@ -219,12 +260,12 @@ if (fullscreenButton || fullscreenStatus) {
     };
 
     const dynamicObserver = new MutationObserver(() => {
-        translateDynamicText(fullscreenButton);
-        translateDynamicText(fullscreenStatus);
+        translateDynamicText(sharedFullscreenButton);
+        translateDynamicText(sharedFullscreenStatus);
     });
 
-    if (fullscreenButton) dynamicObserver.observe(fullscreenButton, { childList: true, characterData: true, subtree: true });
-    if (fullscreenStatus) dynamicObserver.observe(fullscreenStatus, { childList: true, characterData: true, subtree: true });
+    if (sharedFullscreenButton) dynamicObserver.observe(sharedFullscreenButton, { childList: true, characterData: true, subtree: true });
+    if (sharedFullscreenStatus) dynamicObserver.observe(sharedFullscreenStatus, { childList: true, characterData: true, subtree: true });
 }
 
 const searchInput = document.querySelector(".site-search input");
