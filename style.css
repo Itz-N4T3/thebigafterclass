@@ -164,6 +164,27 @@ main iframe {
     max-width: 100%;
 }
 
+#bitlife-game {
+    display: block;
+    width: min(100%, 49.6vh);
+    height: min(80vh, 161.3vw);
+    margin: 0 auto;
+    background-color: #000;
+}
+
+#bitlife-game-container:fullscreen {
+    display: grid;
+    width: 100vw;
+    height: 100vh;
+    place-items: center;
+    background-color: #000;
+}
+
+#bitlife-game-container:fullscreen #bitlife-game {
+    width: min(100%, 62vh);
+    height: min(100vh, 161.3vw);
+}
+
 .search-results {
     margin: 0.75rem 1rem;
     color: var(--muted-text-color);
